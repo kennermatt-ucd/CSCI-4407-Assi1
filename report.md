@@ -1,8 +1,8 @@
-# CSCI/CSCY 4407 — Assignment 1
+# CSCI/CSCY 4407: Assignment 1
 ## ChaCha20 Quarter-Round Function Analysis & Implementation
 
 **Name:** Matthew Kenner
-**Course:** CSCI/CSCY 4407 — Security & Cryptography
+**Course:** CSCI/CSCY 4407: Security & Cryptography
 **Instructor:** Dr. Victor Kebande | **TA:** Celest Kester
 **Semester:** Spring 2026
 
@@ -18,7 +18,7 @@ In cryptographic designs, modular addition is valuable because it introduces **n
 
 ### XOR Operation
 
-The XOR (exclusive-OR) operation compares two bits and outputs 1 if they differ and 0 if they are the same. Applied to 32-bit words, it operates on every bit position independently. A key property is that it is its own inverse: `x XOR y XOR y = x`, meaning it can be undone by XORing again with the same value — which is essential for invertible cipher designs.
+The XOR (exclusive-OR) operation compares two bits and outputs 1 if they differ and 0 if they are the same. Applied to 32-bit words, it operates on every bit position independently. A key property is that it is its own inverse: `x XOR y XOR y = x`, meaning it can be undone by XORing again with the same value, which is essential for invertible cipher designs.
 
 In cryptography, XOR is used to combine two data streams (such as a key stream and plaintext) without introducing a directional bias. Because XOR has no carry propagation, it is **linear** and does not contribute non-linearity on its own. However, it complements modular addition precisely because of this: alternating XOR and addition creates a layer structure where the weaknesses of one are offset by the other, together producing strong bit mixing.
 
@@ -36,7 +36,7 @@ ChaCha belongs to the ARX (Addition–Rotation–XOR) family of ciphers. These t
 - **XOR** is fast and lossless but entirely linear, so it cannot create non-linearity by itself.
 - **Bit rotation** moves bits into different positions so that the next addition or XOR operates on different alignments, spreading influence bidirectionally across the word.
 
-Together they achieve both **confusion** (making the relationship between key/input and output complex) and **diffusion** (spreading the influence of each input bit widely) without requiring lookup tables (S-boxes). This makes ChaCha efficient on virtually all hardware — including embedded processors and environments where cache-timing attacks on table lookups are a concern.
+Together they achieve both **confusion** (making the relationship between key/input and output complex) and **diffusion** (spreading the influence of each input bit widely) without requiring lookup tables (S-boxes). This makes ChaCha efficient on virtually all hardware, including embedded processors and environments where cache-timing attacks on table lookups are a concern.
 
 ---
 
@@ -50,14 +50,14 @@ Together they achieve both **confusion** (making the relationship between key/in
 
 ### Block 1: `a += b; d ^= a; d <<<= 16`
 
-**Step 1 — a = a + b (mod 2³²):**
+**Step 1: a = a + b (mod 2³²):**
 ```
   0x11111111
 + 0x01020304
 = 0x12131415   (sum = 303,240,213; no overflow)
 ```
 
-**Step 2 — d = d XOR a:**
+**Step 2: d = d XOR a:**
 ```
   0x01234567   (d)
   0x12131415   (a)
@@ -65,7 +65,7 @@ Together they achieve both **confusion** (making the relationship between key/in
   0x13305172   (XOR nibble by nibble: 0^1=1, 1^2=3, 2^1=3, 3^3=0, 4^1=5, 5^4=1, 6^1=7, 7^5=2)
 ```
 
-**Step 3 — d = d <<< 16 (rotate left 16 bits = swap upper and lower 16-bit halves):**
+**Step 3: d = d <<< 16 (rotate left 16 bits, swap upper and lower 16-bit halves):**
 ```
   0x13305172  →  upper 16: 0x1330, lower 16: 0x5172
   Result: 0x51721330
@@ -81,14 +81,14 @@ Together they achieve both **confusion** (making the relationship between key/in
 
 ### Block 2: `c += d; b ^= c; b <<<= 12`
 
-**Step 4 — c = c + d (mod 2³²):**
+**Step 4: c = c + d (mod 2³²):**
 ```
   0x9b8d6f43
 + 0x51721330
 = 0xecff8273   (sum = 3,976,124,019; no overflow)
 ```
 
-**Step 5 — b = b XOR c:**
+**Step 5: b = b XOR c:**
 ```
   0x01020304   (b)
   0xecff8273   (c)
@@ -96,7 +96,7 @@ Together they achieve both **confusion** (making the relationship between key/in
   0xedfd8177   (XOR: 0^e=e, 1^c=d, 0^f=f, 2^f=d, 0^8=8, 3^2=1, 0^7=7, 4^3=7)
 ```
 
-**Step 6 — b = b <<< 12:**
+**Step 6: b = b <<< 12:**
 ```
   0xedfd8177
   Binary: 1110 1101 1111 1101 1000 0001 0111 0111
@@ -115,14 +115,14 @@ Together they achieve both **confusion** (making the relationship between key/in
 
 ### Block 3: `a += b; d ^= a; d <<<= 8`
 
-**Step 7 — a = a + b (mod 2³²):**
+**Step 7: a = a + b (mod 2³²):**
 ```
   0x12131415
 + 0xd8177edf
 = 0xea2a92f4   (sum = 3,928,404,724; no overflow)
 ```
 
-**Step 8 — d = d XOR a:**
+**Step 8: d = d XOR a:**
 ```
   0x51721330   (d)
   0xea2a92f4   (a)
@@ -130,7 +130,7 @@ Together they achieve both **confusion** (making the relationship between key/in
   0xbb5881c4   (XOR: 5^e=b, 1^a=b, 7^2=5, 2^a=8, 1^9=8, 3^2=1, 3^f=c, 0^4=4)
 ```
 
-**Step 9 — d = d <<< 8:**
+**Step 9: d = d <<< 8:**
 ```
   0xbb5881c4
   Top 8 bits: 0xBB   →   go to bottom
@@ -148,14 +148,14 @@ Together they achieve both **confusion** (making the relationship between key/in
 
 ### Block 4: `c += d; b ^= c; b <<<= 7`
 
-**Step 10 — c = c + d (mod 2³²):**
+**Step 10: c = c + d (mod 2³²):**
 ```
   0xecff8273
 + 0x5881c4bb
 = 0x14581472e → mod 2³² = 0x4581472e   (overflow: subtract 2³²)
 ```
 
-**Step 11 — b = b XOR c:**
+**Step 11: b = b XOR c:**
 ```
   0xd8177edf   (b)
   0x4581472e   (c)
@@ -163,7 +163,7 @@ Together they achieve both **confusion** (making the relationship between key/in
   0x9d9639f1   (XOR: d^4=9, 8^5=d, 1^8=9, 7^1=6, 7^4=3, e^7=9, d^2=f, f^e=1)
 ```
 
-**Step 12 — b = b <<< 7:**
+**Step 12: b = b <<< 7:**
 ```
   0x9d9639f1
   Binary: 1001 1101 1001 0110 0011 1001 1111 0001
@@ -227,24 +227,24 @@ def quarter_round(a: int, b: int, c: int, d: int):
     All additions are mod 2^32 (enforced by MASK32).
     """
     # Block 1: mix a and b into d, then rotate d
-    a = (a + b) & MASK32   # modular addition — mixes a and b
-    d ^= a                  # XOR — spreads a's value into d
-    d = rotl32(d, 16)       # rotation — repositions d's bits
+    a = (a + b) & MASK32   # modular addition: mixes a and b
+    d ^= a                  # XOR: spreads a's value into d
+    d = rotl32(d, 16)       # rotation: repositions d's bits
 
     # Block 2: mix c and d into b, then rotate b
-    c = (c + d) & MASK32   # modular addition — mixes c and d
-    b ^= c                  # XOR — spreads c's value into b
-    b = rotl32(b, 12)       # rotation — repositions b's bits
+    c = (c + d) & MASK32   # modular addition: mixes c and d
+    b ^= c                  # XOR: spreads c's value into b
+    b = rotl32(b, 12)       # rotation: repositions b's bits
 
     # Block 3: mix a and b into d again (second pass), then rotate d
-    a = (a + b) & MASK32   # modular addition — updates a with modified b
-    d ^= a                  # XOR — spreads updated a into d
-    d = rotl32(d, 8)        # rotation — repositions d's bits
+    a = (a + b) & MASK32   # modular addition: updates a with modified b
+    d ^= a                  # XOR: spreads updated a into d
+    d = rotl32(d, 8)        # rotation: repositions d's bits
 
     # Block 4: mix c and d into b again (second pass), then rotate b
-    c = (c + d) & MASK32   # modular addition — updates c with modified d
-    b ^= c                  # XOR — spreads updated c into b
-    b = rotl32(b, 7)        # rotation — final repositioning of b's bits
+    c = (c + d) & MASK32   # modular addition: updates c with modified d
+    b ^= c                  # XOR: spreads updated c into b
+    b = rotl32(b, 7)        # rotation: final repositioning of b's bits
 
     return a, b, c, d
 
@@ -348,7 +348,7 @@ Final outputs:
   d = 0x5881c4bb
 ```
 
-<!-- Insert screenshot: terminal showing task3 output -->
+![alt text](task3.png)
 
 **Explanation of each step:**
 
@@ -363,6 +363,62 @@ The program output matches the manual computation in Task 2 exactly, confirming 
 ## Task 4: Diffusion Experiment
 
 **Source code:** `scripts/task4_diffusion.py`
+
+```python
+"""
+Task 4: Diffusion Experiment
+Flip one bit in input word 'a' and compare outputs.
+CSCI/CSCY 4407 - Assignment 1
+"""
+
+from task3_quarter_round import quarter_round
+
+
+def count_differing_bits(x: int, y: int) -> int:
+    """Count the number of bit positions that differ between two 32-bit words."""
+    return bin(x ^ y).count('1')
+
+
+def total_bit_diff(orig: tuple, modified: tuple) -> int:
+    """Sum differing bits across all four output words."""
+    return sum(count_differing_bits(o, m) for o, m in zip(orig, modified))
+
+
+if __name__ == "__main__":
+    # Original inputs (Task 2 values)
+    a = 0x11111111
+    b = 0x01020304
+    c = 0x9b8d6f43
+    d = 0x01234567
+
+    # Run original
+    orig_out = quarter_round(a, b, c, d)
+
+    # Flip bit 0 (LSB) of a
+    BIT_POS = 0
+    a_flipped = a ^ (1 << BIT_POS)
+    mod_out = quarter_round(a_flipped, b, c, d)
+
+    print("=== Task 4: Diffusion Experiment ===")
+    print(f"Original a = 0x{a:08x}")
+    print(f"Flipped  a = 0x{a_flipped:08x}  (bit {BIT_POS} flipped)")
+    print()
+
+    labels = ['a', 'b', 'c', 'd']
+    print(f"{'Word':<6} {'Original':>12} {'Modified':>12} {'Bits Changed':>14}")
+    print("-" * 48)
+    for label, o, m in zip(labels, orig_out, mod_out):
+        diff = count_differing_bits(o, m)
+        print(f"  {label}    0x{o:08x}   0x{m:08x}   {diff:>6} / 32")
+
+    total = total_bit_diff(orig_out, mod_out)
+    print("-" * 48)
+    print(f"  Total bits changed: {total} / 128")
+    print()
+    print("Observation:")
+    print(f"  Flipping 1 input bit changed {total} output bits across all 4 words.")
+
+```
 
 **Setup:** Flip bit 0 (LSB) of input word `a`. Original a = 0x11111111 → Modified a = 0x11111110.
 
@@ -394,7 +450,7 @@ Observation:
   Flipping 1 input bit changed 36 output bits across all 4 words.
 ```
 
-<!-- Insert screenshot: terminal showing task4 output -->
+![alt text](task4.png)
 
 **Analysis:**
 
@@ -428,13 +484,77 @@ The effectiveness of combining all three comes from their complementary weakness
 
 In the ChaCha20 cipher, the full internal state is a 4×4 matrix of 32-bit words. The quarter-round function operates on one column or one diagonal of that matrix at a time, selecting four words and labeling them a, b, c, d for the duration of the operation. In the full cipher, these four words correspond to different categories of state material: some positions hold fixed "expand 32-byte k" constants, others hold key bytes, and others hold the nonce and counter values.
 
-Within a single quarter-round, `a` and `c` are the "addition targets" — they receive the result of modular addition and their updated values feed forward into the XOR of the other two words. `b` and `d` are the "rotation targets" — they receive XOR updates and are then rotated. Because every word acts as both a source and a destination at different stages, a change in any single word ripples into all four outputs, as confirmed by the Task 8 experiments.
+Within a single quarter-round, `a` and `c` are the "addition targets" that receive the result of modular addition, and their updated values feed forward into the XOR of the other two words. `b` and `d` are the "rotation targets" that receive XOR updates and are then rotated. Because every word acts as both a source and a destination at different stages, a change in any single word ripples into all four outputs, as confirmed by the Task 8 experiments.
 
 ---
 
 ## Task 6: Avalanche Effect Analysis
 
 **Source code:** `scripts/task6_avalanche.py`
+
+```python
+"""
+Task 6: Avalanche Effect Analysis
+Flip each bit position in each input word and measure output bit changes.
+CSCI/CSCY 4407 - Assignment 1
+"""
+
+from task3_quarter_round import quarter_round
+
+
+def count_differing_bits(x: int, y: int) -> int:
+    return bin(x ^ y).count('1')
+
+
+def total_bit_diff(orig: tuple, modified: tuple) -> int:
+    return sum(count_differing_bits(o, m) for o, m in zip(orig, modified))
+
+
+def avalanche_analysis(a, b, c, d, word_name: str, word_val: int, word_idx: int):
+    """Flip every bit of one input word and record total output bit changes."""
+    orig_inputs = [a, b, c, d]
+    orig_out = quarter_round(a, b, c, d)
+
+    results = []
+    for bit in range(32):
+        inputs = orig_inputs[:]
+        inputs[word_idx] = word_val ^ (1 << bit)
+        mod_out = quarter_round(*inputs)
+        diff = total_bit_diff(orig_out, mod_out)
+        results.append(diff)
+
+    avg = sum(results) / len(results)
+    return results, avg
+
+
+if __name__ == "__main__":
+    a = 0x11111111
+    b = 0x01020304
+    c = 0x9b8d6f43
+    d = 0x01234567
+
+    words = [('a', a, 0), ('b', b, 1), ('c', c, 2), ('d', d, 3)]
+
+    print("=== Task 6: Avalanche Effect Analysis ===")
+    print("For each input word, flip every bit position and count total output bit changes.")
+    print()
+
+    for name, val, idx in words:
+        results, avg = avalanche_analysis(a, b, c, d, name, val, idx)
+        print(f"Input word '{name}' (0x{val:08x}):")
+        print(f"  Bits changed per flip: {results}")
+        print(f"  Average bits changed:  {avg:.2f} / 128")
+        print(f"  Min: {min(results)}  Max: {max(results)}")
+        print()
+
+    # Summary across all inputs
+    all_results = []
+    for name, val, idx in words:
+        results, _ = avalanche_analysis(a, b, c, d, name, val, idx)
+        all_results.extend(results)
+    overall_avg = sum(all_results) / len(all_results)
+    print(f"Overall average bits changed (all words, all bit positions): {overall_avg:.2f} / 128")
+```
 
 **Method:** For each input word, flip every one of its 32 bit positions independently and count the total number of output bits (across all four words) that change compared to the unmodified output.
 
@@ -483,19 +603,98 @@ Input word 'd' (0x01234567):
 Overall average bits changed (all words, all bit positions): 25.14 / 128
 ```
 
-<!-- Insert screenshot: terminal showing task6 output -->
+![alt text](task6.png)
 
 **Analysis:**
 
 The ideal avalanche criterion for a cryptographic primitive requires that flipping a single input bit changes each output bit with probability approximately 0.5, which corresponds to an average of 64 changed bits out of 128. The overall average observed here is 25.14 / 128, which is below the ideal. This is expected: a single ChaCha quarter-round is not a complete cipher and is not designed to achieve perfect diffusion in isolation. The full ChaCha20 cipher applies 20 rounds (10 double-rounds), each applying the quarter-round to all four columns and then all four diagonals, which accumulates the diffusion across the entire 512-bit state.
 
-Even within one quarter-round, the results show that diffusion is meaningful and non-trivial — changing any single bit of any input word causes changes in all four output words, and changes in `b` averaged 35.5 affected output bits. The variation across input words (c averaged only 15.94 while b averaged 35.50) reflects the fact that `c` enters the quarter-round later in the data-flow (Block 2) and has fewer opportunities to cascade before the function ends.
+Even within one quarter-round, the results show that diffusion is meaningful and non-trivial. Changing any single bit of any input word causes changes in all four output words, and changes in `b` averaged 35.5 affected output bits. The variation across input words (c averaged only 15.94 while b averaged 35.50) reflects the fact that `c` enters the quarter-round later in the data-flow (Block 2) and has fewer opportunities to cascade before the function ends.
 
 ---
 
 ## Task 7: Rotation Constant Exploration
 
 **Source code:** `scripts/task7_rotation.py`
+```python
+"""
+Task 7: Rotation Constant Exploration
+Compare diffusion with the standard ChaCha rotations vs. a modified set.
+CSCI/CSCY 4407 - Assignment 1
+"""
+
+MASK32 = 0xFFFFFFFF
+
+
+def rotl32(v: int, n: int) -> int:
+    v &= MASK32
+    return ((v << n) | (v >> (32 - n))) & MASK32
+
+
+def quarter_round_custom(a: int, b: int, c: int, d: int,
+                         r1: int = 16, r2: int = 12, r3: int = 8, r4: int = 7):
+    """Quarter-round with configurable rotation constants."""
+    a = (a + b) & MASK32; d ^= a; d = rotl32(d, r1)
+    c = (c + d) & MASK32; b ^= c; b = rotl32(b, r2)
+    a = (a + b) & MASK32; d ^= a; d = rotl32(d, r3)
+    c = (c + d) & MASK32; b ^= c; b = rotl32(b, r4)
+    return a, b, c, d
+
+
+def count_differing_bits(x: int, y: int) -> int:
+    return bin(x ^ y).count('1')
+
+
+def total_bit_diff(orig: tuple, modified: tuple) -> int:
+    return sum(count_differing_bits(o, m) for o, m in zip(orig, modified))
+
+
+def diffusion_experiment(a, b, c, d, bit_pos: int, r1=16, r2=12, r3=8, r4=7):
+    """Flip one bit in 'a' and return total changed bits in output."""
+    orig_out = quarter_round_custom(a, b, c, d, r1, r2, r3, r4)
+    mod_out  = quarter_round_custom(a ^ (1 << bit_pos), b, c, d, r1, r2, r3, r4)
+    return total_bit_diff(orig_out, mod_out)
+
+
+if __name__ == "__main__":
+    a = 0x11111111
+    b = 0x01020304
+    c = 0x9b8d6f43
+    d = 0x01234567
+
+    # Standard ChaCha rotation constants
+    standard = (16, 12, 8, 7)
+
+    # Modified variants to test, changing one constant at a time
+    variants = [
+        ("Standard (16,12,8,7)",  16, 12,  8,  7),
+        ("Modified r1=15",        15, 12,  8,  7),
+        ("Modified r1=17",        17, 12,  8,  7),
+        ("Modified r2=11",        16, 11,  8,  7),
+        ("Modified r3=9",         16, 12,  9,  7),
+        ("Modified r4=6",         16, 12,  8,  6),
+    ]
+
+    BIT_POS = 0  # flip LSB of a for comparison
+
+    print("=== Task 7: Rotation Constant Exploration ===")
+    print(f"Flipping bit {BIT_POS} of 'a' for each rotation variant.")
+    print()
+    print(f"{'Variant':<28} {'Bits Changed':>14}")
+    print("-" * 44)
+    for label, r1, r2, r3, r4 in variants:
+        diff = diffusion_experiment(a, b, c, d, BIT_POS, r1, r2, r3, r4)
+        print(f"  {label:<26} {diff:>6} / 128")
+
+    print()
+    print("Extended: average over all 32 bit positions in 'a'")
+    print(f"{'Variant':<28} {'Avg Bits Changed':>18}")
+    print("-" * 48)
+    for label, r1, r2, r3, r4 in variants:
+        diffs = [diffusion_experiment(a, b, c, d, bit, r1, r2, r3, r4) for bit in range(32)]
+        avg = sum(diffs) / 32
+        print(f"  {label:<26} {avg:>10.2f} / 128")
+```
 
 **Method:** Replace one rotation constant at a time with a neighbor value (±1) and compare the average number of output bits changed across all 32 bit-flip positions in `a`.
 
@@ -534,7 +733,7 @@ Variant                        Avg Bits Changed
   Modified r4=6                   28.09 / 128
 ```
 
-<!-- Insert screenshot: terminal showing task7 output -->
+![alt text](task7.png)
 
 **Analysis:**
 
@@ -548,6 +747,61 @@ The ChaCha designers selected 16, 12, 8, 7 through careful analysis to maximize 
 
 **Source code:** `scripts/task8_influence.py`
 
+```python
+"""
+Task 8: Input Word Influence Analysis
+Flip one bit in each input word (a, b, c, d) separately and compare outputs.
+CSCI/CSCY 4407 - Assignment 1
+"""
+
+from task3_quarter_round import quarter_round
+
+
+def count_differing_bits(x: int, y: int) -> int:
+    return bin(x ^ y).count('1')
+
+
+def total_bit_diff(orig: tuple, modified: tuple) -> int:
+    return sum(count_differing_bits(o, m) for o, m in zip(orig, modified))
+
+
+if __name__ == "__main__":
+    a = 0x11111111
+    b = 0x01020304
+    c = 0x9b8d6f43
+    d = 0x01234567
+
+    BIT_POS = 0  # bit to flip in each experiment
+
+    orig_out = quarter_round(a, b, c, d)
+
+    experiments = [
+        ('a', [a ^ (1 << BIT_POS), b, c, d]),
+        ('b', [a, b ^ (1 << BIT_POS), c, d]),
+        ('c', [a, b, c ^ (1 << BIT_POS), d]),
+        ('d', [a, b, c, d ^ (1 << BIT_POS)]),
+    ]
+
+    print("=== Task 8: Input Word Influence Analysis ===")
+    print(f"Flipping bit {BIT_POS} in each input word separately.\n")
+    print(f"Original output: a=0x{orig_out[0]:08x}  b=0x{orig_out[1]:08x}  "
+          f"c=0x{orig_out[2]:08x}  d=0x{orig_out[3]:08x}")
+    print()
+
+    labels = ['a_out', 'b_out', 'c_out', 'd_out']
+
+    for name, inputs in experiments:
+        mod_out = quarter_round(*inputs)
+        per_word = [count_differing_bits(o, m) for o, m in zip(orig_out, mod_out)]
+        total = sum(per_word)
+        print(f"Flipping bit {BIT_POS} in '{name}':")
+        print(f"  Modified output: a=0x{mod_out[0]:08x}  b=0x{mod_out[1]:08x}  "
+              f"c=0x{mod_out[2]:08x}  d=0x{mod_out[3]:08x}")
+        word_diff_str = "  ".join(f"{lbl}:{d:>2}" for lbl, d in zip(labels, per_word))
+        print(f"  Per-word bit diff: {word_diff_str}")
+        print(f"  Total bits changed: {total} / 128")
+        print()
+```
 **Method:** Flip bit 0 of each input word independently (one at a time) and measure per-output-word bit changes.
 
 **Results:**
@@ -586,11 +840,11 @@ Flipping bit 0 in 'd':
   Total bits changed: 36 / 128
 ```
 
-<!-- Insert screenshot: terminal showing task8 output -->
+![alt text](task8.png)
 
 **Analysis:**
 
-In every experiment, a change in one input word produced measurable changes in **all four output words**, confirming complete cross-word influence. The data-flow explains why: in Block 1, `a` directly feeds into `d` via addition and XOR; in Block 2, the updated `d` modifies `c` and `b`; in Block 3, updated `b` modifies `a` again; and in Block 4, `d` is modified once more. This chain means no word is isolated — every word both receives and contributes changes at some stage.
+In every experiment, a change in one input word produced measurable changes in **all four output words**, confirming complete cross-word influence. The data-flow explains why: in Block 1, `a` directly feeds into `d` via addition and XOR; in Block 2, the updated `d` modifies `c` and `b`; in Block 3, updated `b` modifies `a` again; and in Block 4, `d` is modified once more. This chain means no word is isolated; every word both receives and contributes changes at some stage.
 
 The influence is not symmetric. Input word `c` had by far the weakest impact (total 9 changed bits), because `c` first appears as a receiver (Block 2) and is not re-read by the operations that update `a` and `d` in Block 3. A change introduced at a late stage in the data-flow has less time to cascade. In contrast, changes in `a` and `d` propagate from the very first block and accumulate through all four blocks, producing 36 changed output bits each.
 
@@ -599,6 +853,85 @@ The influence is not symmetric. Input word `c` had by far the weakest impact (to
 ## Task 9: Reduced Transformation Analysis
 
 **Source code:** `scripts/task9_reduced.py`
+```python
+"""
+Task 9: Reduced Transformation Analysis
+Observe the state after each of the four operation blocks to see diffusion building up.
+CSCI/CSCY 4407 - Assignment 1
+"""
+
+MASK32 = 0xFFFFFFFF
+
+
+def rotl32(v: int, n: int) -> int:
+    v &= MASK32
+    return ((v << n) | (v >> (32 - n))) & MASK32
+
+
+def count_differing_bits(x: int, y: int) -> int:
+    return bin(x ^ y).count('1')
+
+
+def total_bit_diff(orig: tuple, modified: tuple) -> int:
+    return sum(count_differing_bits(o, m) for o, m in zip(orig, modified))
+
+
+def quarter_round_staged(a: int, b: int, c: int, d: int):
+    """Run the quarter-round block by block, capturing state after each block."""
+    snapshots = {}
+
+    # Block 1: a += b; d ^= a; d <<<= 16
+    a = (a + b) & MASK32
+    d ^= a
+    d = rotl32(d, 16)
+    snapshots['after_block_1'] = (a, b, c, d)
+
+    # Block 2: c += d; b ^= c; b <<<= 12
+    c = (c + d) & MASK32
+    b ^= c
+    b = rotl32(b, 12)
+    snapshots['after_block_2'] = (a, b, c, d)
+
+    # Block 3: a += b; d ^= a; d <<<= 8
+    a = (a + b) & MASK32
+    d ^= a
+    d = rotl32(d, 8)
+    snapshots['after_block_3'] = (a, b, c, d)
+
+    # Block 4: c += d; b ^= c; b <<<= 7
+    c = (c + d) & MASK32
+    b ^= c
+    b = rotl32(b, 7)
+    snapshots['after_block_4'] = (a, b, c, d)
+
+    return snapshots
+
+
+if __name__ == "__main__":
+    a = 0x11111111
+    b = 0x01020304
+    c = 0x9b8d6f43
+    d = 0x01234567
+
+    BIT_POS = 0  # bit to flip in 'a'
+
+    orig_stages   = quarter_round_staged(a, b, c, d)
+    mod_stages    = quarter_round_staged(a ^ (1 << BIT_POS), b, c, d)
+
+    print("=== Task 9: Reduced Transformation Analysis ===")
+    print(f"Input:  a=0x{a:08x}  b=0x{b:08x}  c=0x{c:08x}  d=0x{d:08x}")
+    print(f"Flipping bit {BIT_POS} of 'a'. Tracking diffusion block by block.\n")
+
+    for stage in ['after_block_1', 'after_block_2', 'after_block_3', 'after_block_4']:
+        o = orig_stages[stage]
+        m = mod_stages[stage]
+        diff = total_bit_diff(o, m)
+        print(f"{stage}:")
+        print(f"  Original: a=0x{o[0]:08x}  b=0x{o[1]:08x}  c=0x{o[2]:08x}  d=0x{o[3]:08x}")
+        print(f"  Modified: a=0x{m[0]:08x}  b=0x{m[1]:08x}  c=0x{m[2]:08x}  d=0x{m[3]:08x}")
+        print(f"  Total bits changed: {diff} / 128")
+        print()
+```
 
 **Method:** Flip bit 0 of `a` and capture the state after each operation block, counting total output bits that differ from the unmodified run at each stage.
 
@@ -637,13 +970,13 @@ after_block_4:
   Total bits changed: 36 / 128
 ```
 
-<!-- Insert screenshot: terminal showing task9 output -->
+![alt text](task9.png)
 
 **Analysis:**
 
 The progression 2 → 20 → 27 → 36 shows diffusion growing with each block. After Block 1, only 2 bits differ: the single flipped bit in `a` has propagated into `a` (via the addition) and `d` (via XOR), affecting only 2 bit positions. The change in `b` and `c` is zero because Block 1 does not touch them.
 
-The largest single jump occurs between Blocks 1 and 2 (from 2 to 20 changed bits). Block 2 takes the modified `d` — which already has 1 differing bit from the rotation — and feeds it into `c` via addition (where carry propagation amplifies it), then XORs the modified `c` into `b`, and rotates `b`. This cascade is responsible for the dramatic increase: addition's carry chain causes a 1-bit difference in `d` to produce multiple changed bits in `c`, which in turn XORs into `b`.
+The largest single jump occurs between Blocks 1 and 2 (from 2 to 20 changed bits). Block 2 takes the modified `d`, which already has 1 differing bit from the rotation, and feeds it into `c` via addition (where carry propagation amplifies it), then XORs the modified `c` into `b`, and rotates `b`. This cascade is responsible for the dramatic increase: addition's carry chain causes a 1-bit difference in `d` to produce multiple changed bits in `c`, which in turn XORs into `b`.
 
 Blocks 3 and 4 continue accumulating changes (27 and 36 respectively), but with smaller increments because the additional cross-word mixing is building on an already-disrupted state. This staged analysis illustrates that the **second block is the critical amplification stage** in the quarter-round's diffusion process.
 
@@ -651,7 +984,7 @@ Blocks 3 and 4 continue accumulating changes (27 and 36 respectively), but with 
 
 ## Task 10: Reflection on ARX Cryptographic Design
 
-ChaCha's membership in the ARX family means it builds all of its security from modular addition (A), bit rotation (R), and XOR (X) — three operations that are individually simple and inexpensive, but together create a powerful cryptographic primitive.
+ChaCha's membership in the ARX family means it builds all of its security from modular addition (A), bit rotation (R), and XOR (X), three operations that are individually simple and inexpensive, but together create a powerful cryptographic primitive.
 
 Modular addition provides the essential **non-linearity** that resists algebraic attacks. Because of carry propagation, a single bit change in either operand can affect every more-significant bit in the result, depending on the intermediate carry chain. This behavior cannot be described by a linear equation over GF(2), which is the algebraic structure that linear cryptanalysis exploits. Without a non-linear operation, a cipher can be broken by solving a system of linear equations, but addition's carries make this infeasible.
 
